@@ -3,15 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>App Loading</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>Ошибка Сети 3001</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
     <style>
-        /* Основные настройки страницы, чтобы выглядело как приложение */
+        /* ==================== СТИЛИ ==================== */
         body, html {
             margin: 0;
             padding: 0;
             height: 100%;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f2f2f7; /* Светло-серый фон как в iOS */
+            
+            /* СИНЕ-ФИОЛЕТОВЫЙ ГРАДИЕНТ */
+            background: linear-gradient(to right bottom, #007aff, #6a5acd); 
+            background-attachment: fixed;
+            
             display: flex;
             justify-content: center;
             align-items: center;
@@ -21,18 +33,18 @@
         /* Контейнер загрузки */
         #loading-screen {
             text-align: center;
-            display: flex;
+            display: flex; /* Важно: должен быть flex для центрирования */
             flex-direction: column;
             align-items: center;
             transition: opacity 0.3s ease;
         }
 
-        /* Анимация кружочка (спиннер) */
+        /* Спиннер - БЕЛЫЙ */
         .spinner {
             width: 40px;
             height: 40px;
-            border: 4px solid #d1d1d6; /* Цвет круга */
-            border-top: 4px solid #007aff; /* Цвет вращающейся части (синий) */
+            border: 4px solid rgba(255, 255, 255, 0.4); 
+            border-top: 4px solid white; 
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin-bottom: 20px;
@@ -43,21 +55,22 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* Текст загрузки - БЕЛЫЙ */
         .loading-text {
-            color: #8e8e93;
+            color: white; 
             font-size: 14px;
             font-weight: 500;
         }
 
-        /* Модальное окно ошибки (скрыто по умолчанию) */
+        /* Модальное окно ошибки */
         #error-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.4); /* Затемнение фона */
-            display: none; /* Скрыто */
+            background: rgba(0, 0, 0, 0.4); 
+            display: none; 
             justify-content: center;
             align-items: center;
             z-index: 1000;
@@ -95,7 +108,7 @@
         .alert-button {
             border-top: 1px solid #d1d1d6;
             padding: 12px;
-            color: #007aff; /* Синий цвет кнопки */
+            color: #007aff;
             font-size: 17px;
             font-weight: 600;
             cursor: pointer;
@@ -106,19 +119,17 @@
             background-color: #f2f2f2;
         }
 
-        /* Анимация появления окна */
         @keyframes popIn {
             from { transform: scale(1.1); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
-
     </style>
 </head>
 <body>
 
     <div id="loading-screen">
         <div class="spinner"></div>
-        <div class="loading-text">Загрузка данных...</div>
+        <div class="loading-text">Установка соединения...</div>
     </div>
 
     <div id="error-overlay">
@@ -127,26 +138,38 @@
                 <h3 class="alert-title">Ошибка</h3>
                 <p class="alert-message">3001 Не удалось подключиться</p>
             </div>
-            <div class="alert-button" onclick="location.reload()">OK</div>
+            <div class="alert-button" onclick="runLoading()">ПОПРОБОВАТЬ СНОВА</div>
         </div>
     </div>
 
     <script>
-        // Ждем полной загрузки страницы
-        window.onload = function() {
-            // Задержка 3000 миллисекунд (3 секунды)
-            setTimeout(function() {
-                // 1. Скрываем экран загрузки
-                document.getElementById('loading-screen').style.opacity = '0';
-                
-                // Ждем пока пройдет анимация исчезновения (0.3 сек) и показываем ошибку
-                setTimeout(function() {
-                     document.getElementById('loading-screen').style.display = 'none';
-                     document.getElementById('error-overlay').style.display = 'flex';
-                }, 300);
+        const DELAY_MS = 3000; // Задержка в 3 секунды
 
-            }, 3000); 
-        };
+        // Функция, которая показывает ошибку
+        function triggerError() {
+            // 1. Скрываем загрузку
+            document.getElementById('loading-screen').style.opacity = '0';
+            
+            // 2. Показываем ошибку
+            setTimeout(function() {
+                 document.getElementById('loading-screen').style.display = 'none';
+                 document.getElementById('error-overlay').style.display = 'flex';
+            }, 300); // 300 мс для анимации
+        }
+        
+        // Функция, которая запускает весь процесс загрузки
+        function runLoading() {
+            // Сбрасываем экран в состояние загрузки (если вызван кнопкой "Снова")
+            document.getElementById('error-overlay').style.display = 'none';
+            document.getElementById('loading-screen').style.opacity = '1';
+            document.getElementById('loading-screen').style.display = 'flex';
+
+            // Запускаем таймер
+            setTimeout(triggerError, DELAY_MS);
+        }
+
+        // Запускаем процесс при первой загрузке страницы
+        window.onload = runLoading;
     </script>
 
 </body>
